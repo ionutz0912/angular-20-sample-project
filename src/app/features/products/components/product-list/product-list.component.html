@@ -1,0 +1,93 @@
+<div class="product-list-container">
+  <div class="header">
+    <h2>Products</h2>
+    <button class="cart-button" (click)="viewCart()">
+      Cart ({{cartItemCount}})
+    </button>
+  </div>
+
+  <div class="filters">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="onSearch()"
+      placeholder="Search products..."
+      class="search-input">
+
+    <button (click)="onSearch()" class="search-button">Search</button>
+
+    <select [(ngModel)]="selectedCategory" (change)="onCategoryChange()" class="filter-select">
+      <option value="all">All Categories</option>
+      <option *ngFor="let category of categories" [value]="category">{{category}}</option>
+    </select>
+
+    <select [(ngModel)]="sortBy" (change)="onSortChange()" class="filter-select">
+      <option value="name">Name</option>
+      <option value="price-low">Price: Low to High</option>
+      <option value="price-high">Price: High to Low</option>
+      <option value="rating">Rating</option>
+    </select>
+  </div>
+
+  <div class="price-filter">
+    <label>Price Range:</label>
+    <input
+      type="number"
+      [(ngModel)]="minPrice"
+      (change)="onPriceRangeChange()"
+      placeholder="Min"
+      class="price-input">
+    <span>-</span>
+    <input
+      type="number"
+      [(ngModel)]="maxPrice"
+      (change)="onPriceRangeChange()"
+      placeholder="Max"
+      class="price-input">
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading products...</div>
+
+  <div class="products-grid" *ngIf="!loading">
+    <div class="product-card" *ngFor="let product of filteredProducts">
+      <div class="product-image">
+        <img [src]="product.imageUrl" [alt]="product.name" (error)="$event.target.src='assets/placeholder.jpg'">
+      </div>
+
+      <div class="product-info">
+        <h3>{{product.name}}</h3>
+        <p class="product-description">{{product.description}}</p>
+
+        <div class="product-meta">
+          <span class="category">{{product.category}}</span>
+          <span class="rating">⭐ {{product.rating}} ({{product.reviews}})</span>
+        </div>
+
+        <div class="product-price">${{product.price}}</div>
+
+        <div class="product-stock">
+          <span *ngIf="product.isAvailable && product.stock > 0" class="in-stock">
+            In Stock ({{product.stock}})
+          </span>
+          <span *ngIf="!product.isAvailable || product.stock === 0" class="out-of-stock">
+            Out of Stock
+          </span>
+        </div>
+
+        <div class="product-actions">
+          <button
+            class="btn-add-cart"
+            (click)="addToCart(product)"
+            [disabled]="!product.isAvailable || product.stock === 0">
+            {{isInCart(product.id) ? 'In Cart' : 'Add to Cart'}}
+          </button>
+          <button class="btn-view" (click)="viewProduct(product.id)">View Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-products" *ngIf="!loading && filteredProducts.length === 0">
+    No products found matching your criteria
+  </div>
+</div>

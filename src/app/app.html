@@ -1,0 +1,64 @@
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand">Angular Sample</a>
+    <div class="nav-links">
+      <a routerLink="/products" routerLinkActive="active">Products</a>
+      <a routerLink="/users" routerLinkActive="active">Users</a>
+    </div>
+  </div>
+</nav>
+
+<main class="main-content">
+  <router-outlet />
+</main>
+
+<style>
+  .navbar {
+    background-color: #333;
+    color: white;
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .nav-links a {
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    background-color: #555;
+  }
+
+  .main-content {
+    min-height: calc(100vh - 60px);
+    padding: 0;
+  }
+</style>

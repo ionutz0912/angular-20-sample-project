@@ -1,0 +1,99 @@
+<div class="user-list-container">
+  <div class="header">
+    <h2>User Management</h2>
+    <button class="btn-primary" (click)="createNewUser()">Add New User</button>
+  </div>
+
+  <div class="filters">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="onSearchChange($event)"
+      placeholder="Search users..."
+      class="search-input">
+
+    <select [(ngModel)]="filterRole" (change)="onFilterRoleChange()" class="filter-select">
+      <option value="all">All Roles</option>
+      <option value="admin">Admin</option>
+      <option value="moderator">Moderator</option>
+      <option value="user">User</option>
+    </select>
+
+    <select [(ngModel)]="filterStatus" (change)="onFilterStatusChange()" class="filter-select">
+      <option value="all">All Status</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+
+    <button class="btn-export" (click)="exportUsers()">Export</button>
+  </div>
+
+  <div class="statistics" *ngIf="statistics">
+    <span>Total: {{statistics.total}}</span>
+    <span>Active: {{statistics.active}}</span>
+    <span>Inactive: {{statistics.inactive}}</span>
+    <span>Admins: {{statistics.admins}}</span>
+  </div>
+
+  <div class="bulk-actions" *ngIf="selectedUsers.length > 0">
+    <span>{{selectedUsers.length}} users selected</span>
+    <button (click)="activateSelectedUsers()">Activate</button>
+    <button (click)="deactivateSelectedUsers()">Deactivate</button>
+    <button class="btn-danger" (click)="deleteSelectedUsers()">Delete</button>
+  </div>
+
+  <div class="error-message" *ngIf="error">{{error}}</div>
+
+  <div class="loading" *ngIf="loading">Loading users...</div>
+
+  <table class="users-table" *ngIf="!loading">
+    <thead>
+      <tr>
+        <th>
+          <input type="checkbox"
+            [checked]="selectedUsers.length === filteredUsers.length && filteredUsers.length > 0"
+            (change)="selectAllUsers()">
+        </th>
+        <th (click)="sortUsers('id')">ID</th>
+        <th (click)="sortUsers('username')">Username</th>
+        <th (click)="sortUsers('email')">Email</th>
+        <th (click)="sortUsers('firstName')">First Name</th>
+        <th (click)="sortUsers('lastName')">Last Name</th>
+        <th (click)="sortUsers('role')">Role</th>
+        <th (click)="sortUsers('isActive')">Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of getPaginatedUsers()">
+        <td>
+          <input type="checkbox"
+            [checked]="selectedUsers.includes(user.id)"
+            (change)="toggleUserSelection(user.id)">
+        </td>
+        <td>{{user.id}}</td>
+        <td>{{user.username}}</td>
+        <td>{{user.email}}</td>
+        <td>{{user.firstName}}</td>
+        <td>{{user.lastName}}</td>
+        <td>
+          <span class="role-badge" [ngClass]="'role-' + user.role">{{user.role}}</span>
+        </td>
+        <td>
+          <span class="status-badge" [ngClass]="user.isActive ? 'status-active' : 'status-inactive'">
+            {{user.isActive ? 'Active' : 'Inactive'}}
+          </span>
+        </td>
+        <td>
+          <button (click)="viewUserDetails(user.id)">View</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
+    <span>Page {{currentPage}} of {{totalPages}}</span>
+    <button (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+  </div>
+</div>

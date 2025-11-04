@@ -1,0 +1,75 @@
+<div class="product-detail-container">
+  <button class="btn-back" (click)="goBack()">← Back to Products</button>
+
+  <div class="loading" *ngIf="loading">Loading product...</div>
+
+  <div class="error-message" *ngIf="error">{{error}}</div>
+
+  <div class="product-detail" *ngIf="product && !loading">
+    <div class="product-main">
+      <div class="product-image">
+        <img [src]="product.imageUrl" [alt]="product.name" (error)="$event.target.src='assets/placeholder.jpg'">
+      </div>
+
+      <div class="product-info">
+        <h1>{{product.name}}</h1>
+
+        <div class="product-meta">
+          <span class="category">{{product.category}}</span>
+          <span class="rating">⭐ {{product.rating}} ({{product.reviews}} reviews)</span>
+        </div>
+
+        <div class="product-price">${{product.price}}</div>
+
+        <div class="product-description">
+          <h3>Description</h3>
+          <p>{{product.description}}</p>
+        </div>
+
+        <div class="product-stock">
+          <span *ngIf="product.isAvailable && product.stock > 0" class="in-stock">
+            ✓ In Stock ({{product.stock}} available)
+          </span>
+          <span *ngIf="!product.isAvailable || product.stock === 0" class="out-of-stock">
+            ✗ Out of Stock
+          </span>
+        </div>
+
+        <div class="product-tags">
+          <span class="tag" *ngFor="let tag of product.tags">{{tag}}</span>
+        </div>
+
+        <div class="purchase-section" *ngIf="product.isAvailable && product.stock > 0">
+          <div class="quantity-selector">
+            <label>Quantity:</label>
+            <button (click)="decreaseQuantity()" [disabled]="quantity <= 1">-</button>
+            <input type="number" [(ngModel)]="quantity" min="1" [max]="product.stock">
+            <button (click)="increaseQuantity()" [disabled]="quantity >= product.stock">+</button>
+          </div>
+
+          <div class="purchase-actions">
+            <button class="btn-add-cart" (click)="addToCart()">
+              {{isInCart() ? 'Add More to Cart' : 'Add to Cart'}}
+            </button>
+            <button class="btn-buy-now" (click)="buyNow()">Buy Now</button>
+          </div>
+        </div>
+
+        <div class="unavailable-message" *ngIf="!product.isAvailable || product.stock === 0">
+          <p>This product is currently unavailable</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="related-products" *ngIf="relatedProducts.length > 0">
+      <h3>Related Products</h3>
+      <div class="related-grid">
+        <div class="related-card" *ngFor="let related of relatedProducts" (click)="viewRelatedProduct(related.id)">
+          <img [src]="related.imageUrl" [alt]="related.name" (error)="$event.target.src='assets/placeholder.jpg'">
+          <h4>{{related.name}}</h4>
+          <p class="related-price">${{related.price}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
